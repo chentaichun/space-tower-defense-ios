@@ -5,6 +5,7 @@ import { getAppleStoreSettings, verifyAppleStorePurchase } from "../../_shared/a
 import { fulfillCommerceOrder, getCommerceConfig, getSpaceCoinWallet, getWallet } from "../../_shared/commerce.js";
 import { STARTER_PACK, grantStarterPack } from "../../_shared/starter-pack.js";
 import { findEntitlementProduct, grantPlayerEntitlement, getPlayerEntitlements } from "../../_shared/entitlements.js";
+import { OFFER_PRODUCT_IDS, grantOfferPurchase, getOfferState } from "../../_shared/value-offers.js";
 
 async function findOrder(env, token) {
   return env.COMMERCE_DB.prepare("SELECT id, player_key AS playerKey, product_id AS productId, credited_amount AS creditedAmount, status, currency, unit_amount AS unitAmount FROM commerce_orders WHERE provider = 'apple_store' AND provider_session_id = ?").bind(token).first();
@@ -21,12 +22,14 @@ export async function onRequestPost({ request, env }) {
   const consumable = commerce.products.find((item) => item.id === productId);
   const entitlement = findEntitlementProduct(productId);
   const starter = productId === STARTER_PACK.id;
-  if (!consumable && !entitlement && !starter) return respond({ code: "UNKNOWN_PRODUCT" }, 404);
+  // Value packs and Invincible Pass tiers: consumables, recorded once per transaction in the offer ledger.
+  const offer = OFFER_PRODUCT_IDS.includes(productId);
+  if (!consumable && !entitlement && !starter && !offer) return respond({ code: "UNKNOWN_PRODUCT" }, 404);
   let purchase;
   try {
     purchase = await verifyAppleStorePurchase(getAppleStoreSettings(env), {
       transactionId: body?.transactionId, productId, playerKey: auth.accountKey,
-      nonConsumable: !consumable, environment: body?.environment || "Production"
+      nonConsumable: !consumable && !offer, environment: body?.environment || "Production"
     });
   } catch (error) {
     return respond({ code: error.code || "PURCHASE_VERIFICATION_FAILED" }, error.status || 502);
@@ -35,6 +38,7 @@ export async function onRequestPost({ request, env }) {
   let result;
   let order;
   if (starter) result = await grantStarterPack(env, args);
+  else if (offer) result = await grantOfferPurchase(env, { playerKey: auth.accountKey, productId, purchaseToken: purchase.purchaseToken, orderId: purchase.transactionId });
   else if (entitlement) result = await grantPlayerEntitlement(env, { ...args, product: entitlement });
   else {
     // Apple's price is in milliunits, not cents. Preserve the actual storefront currency.
@@ -64,6 +68,7 @@ export async function onRequestPost({ request, env }) {
   if (!result.fulfilled) return respond({ ok: false, verified: true, fulfilled: false, code: result.code || "FULFILLMENT_PENDING" }, 409);
   return respond({ ok: true, verified: true, ...result, transactionId: purchase.transactionId,
     starterPackOwned: starter || undefined,
+    offers: offer ? await getOfferState(env, auth.accountKey) : undefined,
     order: order ? { id: order.id, productId, creditedAmount: order.creditedAmount, status: order.status } : undefined,
     entitlements: await getPlayerEntitlements(env, auth.accountKey),
     wallet: await getWallet(env, auth.accountKey), spaceCoinWallet: await getSpaceCoinWallet(env, auth.accountKey) });

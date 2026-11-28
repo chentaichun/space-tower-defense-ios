@@ -1081,3 +1081,6 @@ body:not(.in-game) .music-credit { display: none; }
 .consumable-dock{display:flex!important;left:max(10px,env(safe-area-inset-left))!important;right:auto!important;width:min(560px,calc(100vw - 20px))!important;max-width:none!important;grid-template-columns:none!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:8px!important;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .consumable-dock[hidden]{display:none!important}.consumable-dock>*{flex:0 0 92px!important;min-width:92px!important;scroll-snap-align:start}.consumable-dock::after{content:"";flex:0 0 max(4px,env(safe-area-inset-right))}
 @media(max-width:760px){.consumable-dock{bottom:max(78px,calc(env(safe-area-inset-bottom) + 70px))!important;width:calc(100vw - 20px)!important}.consumable-dock>*{flex-basis:84px!important;min-width:84px!important}}
+/* Loot-box odds (App Store 3.1.1): the percentage sits on the right of each reward, the guarantee rule below. */
+.pack-contents-panel li .pack-odds { margin-left: auto; padding-left: 8px; color: #ffe08a; font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
+.pack-contents-panel .pack-odds-note { margin: 10px 2px 0; color: rgba(220, 239, 252, .8); font-size: 12px; line-height: 1.5; }

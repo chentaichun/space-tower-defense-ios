@@ -85,3 +85,15 @@ test('legacy pass rows without the player suffix still count as claimed', async 
   assert.deepEqual((await getOfferState(env, 'carol')).claimedFree, [1]);
   assert.equal(await claimPassRewards(env, 'carol'), 0, 'no double grant after the key change');
 });
+
+test('App Store purchases of value packs and pass tiers are verified as consumables and granted once', async () => {
+  const { readFileSync } = await import('node:fs');
+  const api = readFileSync(new URL('../functions/api/shop/apple-store.js', import.meta.url), 'utf8');
+  assert.match(api, /const offer = OFFER_PRODUCT_IDS\.includes\(productId\);/);
+  assert.match(api, /nonConsumable: !consumable && !offer/);
+  assert.match(api, /else if \(offer\) result = await grantOfferPurchase\(env, \{ playerKey: auth\.accountKey, productId, purchaseToken: purchase\.purchaseToken/);
+  const client = readFileSync(new URL('../value-offers.js', import.meta.url), 'utf8');
+  assert.match(client, /queryProducts\(\{ productIds: PRODUCT_IDS \}\)/, 'packs query the store themselves');
+  assert.doesNotMatch(client, /數值為草案/, 'no draft wording in the shipped UI');
+  assert.match(client, /IS_NATIVE_APP \? '' : fallback/, 'apps never show a hard-coded price');
+});

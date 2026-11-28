@@ -51,7 +51,8 @@
   const PRODUCT_IDS = [...VALUE_OFFERS.map(o => o.id), ...PASS.tiers.map(t => t[3])];
   const live = { products: new Map(), bought: [], busy: false, status: '', pendingWaves: 0 };
   const online = () => !PREVIEW_LOCAL && typeof playerSessionToken !== 'undefined' && Boolean(playerSessionToken);
-  const priceOf = (id, fallback) => live.products.get(id)?.formattedPrice || fallback;
+  // Inside the apps only the store's own localized price is shown; the US$ fallback is for the web/preview only.
+  const priceOf = (id, fallback) => live.products.get(id)?.formattedPrice || (typeof IS_NATIVE_APP !== 'undefined' && IS_NATIVE_APP ? '' : fallback);
   const rerender = () => { renderEntries(); if (packDialog.open) renderPacks(); if (passDialog.open) renderPass(); };
   function applyServerState(o) {
     if (!o) return;
@@ -107,6 +108,16 @@
       live.status = result?.status === 'cancelled' ? getShopUiText().googlePlayCancelled : '';
     } catch (error) { live.status = shopErrorMessage(error, '購買暫時無法完成，請稍後再試。'); }
     finally { live.busy = false; endCommercePurchase(); rerender(); }
+  }
+  // The shop's first store query can run before this module loads, leaving these products out of it; ask the store
+  // for them directly so pack and pass prices never depend on that timing.
+  async function queryOfferProducts() {
+    if (PREVIEW_LOCAL || typeof IS_NATIVE_APP === 'undefined' || !IS_NATIVE_APP || typeof nativeStoreBilling !== 'function') return;
+    try {
+      const result = await nativeStoreBilling()?.queryProducts({ productIds: PRODUCT_IDS });
+      const found = new Map((Array.isArray(result?.products) ? result.products : []).map((product) => [product.productId, product]));
+      if (found.size) window.updateOfferPlayProducts(found);
+    } catch { /* The shop's own query retries later. */ }
   }
   window.updateOfferPlayProducts = details => { for (const id of PRODUCT_IDS) if (details?.get(id)) live.products.set(id, details.get(id)); rerender(); };
   window.submitOfferPlayPurchase = async (purchase, { restored = false } = {}) => {
@@ -213,8 +224,7 @@
       <div class="td-stage">${art(id, 360)}</div><h2>${esc(d.name)}</h2><p class="td-text">${esc(d.text)}</p>
       <section class="td-skill"><b>技能</b><p>${esc(d.skill)}</p></section>
       <section class="td-stats">${stat('血量', d.hp, d.hp / 300, '#5ee6a0')}${stat('傷害倍率', '×' + d.dmg, d.dmg / 1.8, '#ff8f6b')}${stat('攻速', d.rate + ' 次/秒', d.rate / 2.2, '#7ff1ff')}${stat('射程', d.range, { 小: .33, 中: .66, 大: 1 }[d.range], '#b892ff')}</section>
-      <section class="td-where"><div><small>上場位置</small><b>一般模式${d.role}　·　排位可出戰</b></div><div><small>取得方式</small><b>${o.name} ${o.price}</b></div></section>
-      <p class="offer-note">數值為草案，實戰版本上線前會依平衡再調整。</p>
+      <section class="td-where"><div><small>上場位置</small><b>一般模式${d.role}　·　排位可出戰</b></div><div><small>取得方式</small><b><span>${o.name}</span> <span>${esc(priceOf(o.id, o.price))}</span></b></div></section>
       <button type="button" class="offer-buy" data-goto-pack="${d.pack}">查看${esc(o.name)}</button></div>`;
     if (!detailDialog.open) detailDialog.showModal();
   }
@@ -263,7 +273,7 @@
       <section class="mp-banner"><div class="mp-crown" aria-hidden="true">♛</div><div class="mp-title"><b>無敵月卡</b><small>${new Date().getMonth() + 1} 月 · 剩 ${daysLeft()} 天</small></div><button type="button" class="offer-close" data-close aria-label="關閉">×</button>
         <div class="mp-level"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#3a2f16" stroke-width="7"/><circle cx="40" cy="40" r="34" fill="none" stroke="#ffd36e" stroke-width="7" stroke-linecap="round" stroke-dasharray="${ring}" stroke-dashoffset="${ring * (1 - into / PASS.xpPerLevel)}" transform="rotate(-90 40 40)"/></svg><span><small>LV</small><b>${lv}</b></span></div>
         <div class="mp-xp"><b>${lv >= PASS.levels ? '已滿級' : `${into} / ${PASS.xpPerLevel} XP`}</b><small>每日登入 +${PASS.loginXp}　·　一般模式每過 1 波 +1（每日最多 ${PASS.waveXpCap}）</small></div></section>
-      ${pass.noble ? `<section class="mp-noble on"><b>貴族特典已啟用</b><small>右欄獎勵 ×${pass.noble}</small></section>` : `<section class="mp-noble"><div><b>貴族特典</b><small>解鎖右欄 30 級獎勵，含星隕 10 抽、皇極 10 抽</small></div><div class="pass-tiers">${PASS.tiers.map(([price, x, sub, id]) => `<button type="button" data-noble="${x}" data-product="${id}" class="${x === 4 ? 'best' : ''}" data-best="${esc(globalThis.SpaceTowerLocale?.text('最划算') ?? '最划算')}" ${live.busy ? 'disabled' : ''}><b>${esc(priceOf(id, price))}</b><small>${sub}</small></button>`).join('')}</div></section>`}
+      ${pass.noble ? `<section class="mp-noble on"><b>貴族特典已啟用</b><small>右欄獎勵 ×${pass.noble}</small></section>` : `<section class="mp-noble"><div><b>貴族特典</b><small>解鎖右欄 30 級獎勵，含星隕 10 抽、皇極 10 抽</small></div><div class="pass-tiers">${PASS.tiers.map(([price, x, sub, id]) => `<button type="button" data-noble="${x}" data-product="${id}" class="${x === 4 ? 'best' : ''}" data-best="${esc(globalThis.SpaceTowerLocale?.text('最划算') ?? '最划算')}" ${live.busy || (!PREVIEW_LOCAL && !live.products.get(id)) ? 'disabled' : ''}><b>${esc(priceOf(id, price))}</b><small>${sub}</small></button>`).join('')}</div></section>`}
       ${ready ? `<button type="button" class="offer-buy mp-claim-all" data-claim-all ${live.busy ? 'disabled' : ''}>${live.busy ? '處理中…' : `一鍵領取 ${ready} 項`}</button>` : ''}
       ${live.status ? `<p class="offer-note mp-claim-status" role="status">${esc(live.status)}</p>` : ''}
       <div class="mp-track"><div class="mp-row mp-head"><span>免費</span><span>LV</span><span>貴族特典${mult > 1 ? ` ×${mult}` : ''}</span></div>${Array.from({ length: PASS.levels }, (_, i) => { const n = i + 1, reached = lv >= n, milestone = n % 10 === 0, fc = pass.claimedFree.includes(n), nc = pass.claimedNoble.includes(n);
@@ -289,7 +299,7 @@
   /* ---------- entries: home event rail, store, codex ---------- */
   const rail = document.createElement('div');
   rail.className = 'event-rail';
-  rail.innerHTML = `<button type="button" class="er-card er-packs" data-open="packs"><span class="er-icon er-pack">${art('phoenix_orb', 96)}</span><span class="er-copy"><b>超值禮包</b><small>US$1.99 起</small></span></button><button type="button" class="er-card er-passcard" data-open="pass"><span class="er-icon er-pass">♛<i class="er-dot" hidden></i></span><span class="er-copy"><b>無敵月卡</b><small data-rail-pass></small></span></button>`;
+  rail.innerHTML = `<button type="button" class="er-card er-packs" data-open="packs"><span class="er-icon er-pack">${art('phoenix_orb', 96)}</span><span class="er-copy"><b>超值禮包</b><small data-rail-packs>US$1.99 起</small></span></button><button type="button" class="er-card er-passcard" data-open="pass"><span class="er-icon er-pass">♛<i class="er-dot" hidden></i></span><span class="er-copy"><b>無敵月卡</b><small data-rail-pass></small></span></button>`;
   // A strip above the deploy card: visible on arrival, never covering the hero.
   document.querySelector('#homePlayPage .home-command-grid')?.prepend(rail);
   rail.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) b.dataset.open === 'packs' ? openPacks() : openPass(); });
@@ -297,7 +307,7 @@
   const store = document.querySelector('#homeStorePage .reserved-store');
   const storeBlock = document.createElement('section');
   storeBlock.className = 'store-events';
-  storeBlock.innerHTML = `<button type="button" class="se-card se-packs" data-open="packs"><span class="se-art">${art('sword_orb', 160)}</span><span class="se-copy"><small>限時 · 每月限購</small><b>三大超值禮包</b><em>US$1.99 起　·　9 座新砲台</em></span><span class="se-go">›</span></button><button type="button" class="se-card se-pass" data-open="pass"><span class="se-art se-crown">♛</span><span class="se-copy"><small>每月重置</small><b>無敵月卡</b><em data-pass-line></em></span><span class="se-go">›</span></button>`;
+  storeBlock.innerHTML = `<button type="button" class="se-card se-packs" data-open="packs"><span class="se-art">${art('sword_orb', 160)}</span><span class="se-copy"><small>限時 · 每月限購</small><b>三大超值禮包</b><em data-packs-line>US$1.99 起　·　9 座新砲台</em></span><span class="se-go">›</span></button><button type="button" class="se-card se-pass" data-open="pass"><span class="se-art se-crown">♛</span><span class="se-copy"><small>每月重置</small><b>無敵月卡</b><em data-pass-line></em></span><span class="se-go">›</span></button>`;
   store?.prepend(storeBlock);
   storeBlock.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) b.dataset.open === 'packs' ? openPacks() : openPass(); });
 
@@ -313,16 +323,20 @@
   new MutationObserver(addCodexSection).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
 
   function renderEntries() {
-    const n = claimable();
+    const n = claimable(), from = priceOf(VALUE_OFFERS[0].id, VALUE_OFFERS[0].price);
+    const railPacks = rail.querySelector('[data-rail-packs]'); if (railPacks) railPacks.textContent = from ? `${from} 起` : '每月限購一次';
+    const packsLine = storeBlock.querySelector('[data-packs-line]'); if (packsLine) packsLine.textContent = from ? `${from} 起　·　9 座新砲台` : '每月限購　·　9 座新砲台';
     const dot = rail.querySelector('.er-dot'); if (dot) { dot.hidden = !n; dot.textContent = n || ''; }
     const line = storeBlock.querySelector('[data-pass-line]'); if (line) line.textContent = `LV ${level()} / 30${n ? `　·　可領 ${n} 項` : ''}`;
     const railLine = rail.querySelector('[data-rail-pass]'); if (railLine) railLine.textContent = n ? `可領 ${n} 項` : `LV ${level()} / 30`;
   }
   grantLoginXp();
   renderEntries();
+  void queryOfferProducts();
   if (online()) void passApi('state');
   window.addEventListener('space-tower-cloud-save-applied', () => { if (online()) void passApi('state'); });
-  window.SpaceTowerOffers = Object.freeze({ productIds: PRODUCT_IDS, drawArt: (c, id, t) => ART[id]?.(c, t, NEW_TURRETS[id]), openPacks, openPass, openDetail, NEW_TURRETS, VALUE_OFFERS, state: () => ({ ...pass, level: level(), claimable: claimable() }) });
+  window.applySpaceTowerOfferState = applyServerState;
+  window.SpaceTowerOffers = Object.freeze({ productIds: PRODUCT_IDS, storeProduct: (id) => live.products.get(id), drawArt: (c, id, t) => ART[id]?.(c, t, NEW_TURRETS[id]), openPacks, openPass, openDetail, NEW_TURRETS, VALUE_OFFERS, state: () => ({ ...pass, level: level(), claimable: claimable() }) });
 
   /* ---------- login sequence: starter -> value packs -> monthly pass ---------- */
   let chain = 'starter';

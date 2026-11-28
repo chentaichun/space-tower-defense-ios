@@ -4,7 +4,7 @@
   "ios": {
     "gameVersion": "2.9.44",
     "gameBuild": 86,
-    "iosBuild": "86"
+    "iosBuild": "86.1"
   },
   "files": [
     {
@@ -2389,11 +2389,11 @@
     },
     {
       "path": "expansion-system.css",
-      "sha256": "5031cc48127de95e16461ec814b8fd27c7ecac759584b3ad27f5a2d679b97ab3"
+      "sha256": "82fe620113f45dc2c29f4b555d1d51f3c319bf65fd011c309b1bca129d7c949e"
     },
     {
       "path": "expansion-system.js",
-      "sha256": "7c9a5eac105b1d30875ad9718d0a1edb79b924b97d528b6af0dea6640ad4ad42"
+      "sha256": "f592632e1ca20c3192bdb05894219e4823d829b86155a743c053a387f431ba7a"
     },
     {
       "path": "functions/_shared/admob-ssv.js",
@@ -2521,7 +2521,7 @@
     },
     {
       "path": "functions/api/shop/apple-store.js",
-      "sha256": "b831410b43b125886850de5d6e80f78f13ab4ae08b230dd8ef6b54230af1ef69"
+      "sha256": "ba642043b7a625e6eb81bd41753f022377c3a6f18115f0ce7489c41e626be99c"
     },
     {
       "path": "functions/api/shop/catalog.js",
@@ -2625,7 +2625,7 @@
     },
     {
       "path": "game-locale-offers.js",
-      "sha256": "3249976a9a3a4508f247fc1a4e20d4b11d4302c457c19c70d0afd7e696cc663a"
+      "sha256": "b1f3f55fcb6d5433a5eee43076606cffb55777abad981e0590a685f52ac0322a"
     },
     {
       "path": "game-locale-ranked.js",
@@ -2653,11 +2653,11 @@
     },
     {
       "path": "index.html",
-      "sha256": "c63272fe399c86ca088a46931ba3537716b63118370d3f4ca6a35812039a03b2"
+      "sha256": "9d0ec54e960fc5dde44f3a9166ecf07993ab6432178df651f10aa36a08e69c2a"
     },
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
-      "sha256": "3e1912f0888c00545e9e8f61480c506b65fd50780b4e60af169b9ce9f6d3591d"
+      "sha256": "7330f1ad101b073b5244b32b7eb19205080c7edc46637bb4d78af835e54208e8"
     },
     {
       "path": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
@@ -2737,7 +2737,7 @@
     },
     {
       "path": "ios/App/App/public/index.html",
-      "sha256": "c63272fe399c86ca088a46931ba3537716b63118370d3f4ca6a35812039a03b2"
+      "sha256": "9d0ec54e960fc5dde44f3a9166ecf07993ab6432178df651f10aa36a08e69c2a"
     },
     {
       "path": "ios/App/CapApp-SPM/Package.swift",
@@ -2757,7 +2757,7 @@
     },
     {
       "path": "ios/release-build.json",
-      "sha256": "7694300ada148081ccb21e309aa572f2b52868b1deb581876822d34ef678ebe7"
+      "sha256": "a0c12daece23482a6fc5d43aec185fcd323f9a1f52b3ecb20763611c5df2abe5"
     },
     {
       "path": "migrations/0001_commerce.sql",
@@ -3013,7 +3013,7 @@
     },
     {
       "path": "tests/expansion-update.test.mjs",
-      "sha256": "181daefe43be74103547b3ff36e3e3a9ba28561aabfbd5e211fcf87f90fb5957"
+      "sha256": "e4539ba03714b363245c932e034e573137c32e1573d6fa5b1e54900f034040ce"
     },
     {
       "path": "tests/first-launch-language.test.mjs",
@@ -3133,7 +3133,7 @@
     },
     {
       "path": "tests/value-offers.test.mjs",
-      "sha256": "10f00ccee0cd5de3e95cf646434a34d1d2f40037eaf99132b92003dd425ff918"
+      "sha256": "7aaab1369046141020ca1d77262147784b0d10757a291f703c26ee9bc826d470"
     },
     {
       "path": "tests/vip-redesign.test.mjs",
@@ -3361,7 +3361,7 @@
     },
     {
       "path": "value-offers.js",
-      "sha256": "3aa717fd5fabc89b3b5ce3057002b51449e180e5472c3c379e539c670665f988"
+      "sha256": "970ba41448a7f20027b1b569f35cd133f4a85ae18b1441545447a9758ee9fa22"
     },
     {
       "path": "wrangler.ranked.toml",

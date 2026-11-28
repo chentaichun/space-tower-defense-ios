@@ -202,10 +202,13 @@ test("source manifest keeps only required app permissions", () => {
   for (const permission of ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "BLUETOOTH", "FOREGROUND_SERVICE", "ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE"]) assert.doesNotMatch(sourceManifest, new RegExp(permission));
 });
 
-test("card packs keep odds and EV out of the player UI and reveal rarity animations", () => {
+test("card packs disclose per-pull odds and the guarantee, keep EV out of the UI, and reveal rarity animations", () => {
+  // App Store 3.1.1 requires loot-box odds before purchase; expected-value figures stay out of the player UI.
   assert.doesNotMatch(expansion, /機率與期望值/);
   assert.doesNotMatch(expansion, /每抽期望/);
-  assert.doesNotMatch(expansion, /data-pack-odds|pack-odds|獎項機率/);
+  assert.match(expansion, /class="pack-odds">\$\{formatGachaOdds\(reward\[1\], total\)\}/);
+  assert.match(expansion, /pack-odds-note/);
+  for (const language of ["zh", "en", "ja", "ko", "ru", "es"]) assert.match(expansion, new RegExp(`\n  ${language}: \{ heading: "[^"]+", rare: "★`));
   assert.match(expansion, /function playDrawReveal/);
   assert.match(expansion, /await unlockAudio\?\.\(\)/);
   assert.match(expansion, /data-reveal-prize/);

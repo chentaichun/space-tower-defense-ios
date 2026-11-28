@@ -55,6 +55,9 @@ US$1.99 起 · 9 座新砲台|From US$1.99 · 9 new turrets|US$1.99から・新�
 限時 · 每月限購|Limited · Once per month|期間限定・毎月1回|기간 한정 · 월 1회|Ограничено · раз в месяц|Limitado · una vez al mes
 每月重置|Resets monthly|毎月リセット|매월 초기화|Сброс каждый месяц|Se reinicia cada mes
 每月限購一次|Once per month|毎月1回限定|매월 1회 한정|Раз в месяц|Una vez al mes
+{0} 起|From {0}|{0}から|{0}부터|От {0}|Desde {0}
+{0} 起 · 9 座新砲台|From {0} · 9 new turrets|{0}から・新砲台9種|{0}부터 · 신규 포탑 9종|От {0} · 9 новых турелей|Desde {0} · 9 torretas
+每月限購 · 9 座新砲台|Once a month · 9 new turrets|毎月限定・新砲台9種|매월 한정 · 신규 포탑 9종|Раз в месяц · 9 новых турелей|Una vez al mes · 9 torretas
 本月剩 {0} 天|{0} days left this month|今月残り{0}日|이번 달 {0}일 남음|Осталось дней: {0}|Quedan {0} días este mes
 {0} 月 · 剩 {1} 天|Month {0} · {1} days left|{0}月・残り{1}日|{0}월 · {1}일 남음|Месяц {0} · осталось {1} дн.|Mes {0} · quedan {1} días
 {0} 抽|{0} pulls|{0}連|{0}회 뽑기|{0} попыток|{0} tiradas

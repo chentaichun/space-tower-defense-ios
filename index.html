@@ -10017,10 +10017,11 @@
       await nativeStoreBilling().finishTransaction({ transactionId: purchase.transactionId });
       setShopEntitlements(data.entitlements);
       if (data.starterPackOwned) window.updateStarterPackCatalog?.({ owned: true });
+      if (data.offers) window.applySpaceTowerOfferState?.(data.offers);
       shopFirstPurchaseClaimed = Boolean(data.wallet?.firstPurchaseClaimed);
       const synced = await syncFulfilledPurchase(productId);
       if (data.order && !shopOrderHistory.some((order) => order.id === data.order.id)) shopOrderHistory.unshift(data.order);
-      if (data.newlyFulfilled && !restored) trackGooglePlayPurchase(productId, purchase, findShopProduct(productId) || findEntitlementProduct(productId), productId);
+      if (data.newlyFulfilled && !restored) trackGooglePlayPurchase(productId, purchase, findShopProduct(productId) || findEntitlementProduct(productId) || window.SpaceTowerOffers?.storeProduct?.(productId), productId);
       renderShop();
       shopStatus.textContent = synced ? getShopUiText().paymentSuccess : commerceSyncText();
       return data;

@@ -302,6 +302,25 @@ const GACHA_FEATURE_TEXT = Object.freeze({
   ru: { contents: "Состав", possibleRewards: "Возможное содержимое", close: "Закрыть", turretWish: "Желаемая турель", ultimateWish: "Желаемая ульта", chooseWish: "Сначала выберите желаемую цель", dust: "Звёздная пыль", redeemTurret: "50 пыли → 10 фрагментов желаемой турели", redeemUltimate: "100 пыли → 10 фрагментов желаемой ульты", guarantee: "Редкий гарант {current}/{target} · осталось {count}", support: "{needed} открытий = {reward} бесплатно · {current}/{needed}", tapToReveal: "Нажмите золотую карту, чтобы открыть приз", hiddenPrize: "Золотой приз · нажмите, чтобы открыть", milestones: "Этапы желания: 30×10, 50×25, 100×50; каждые 200 — ещё 50 фрагментов другого типа", loyaltyReceived: "Добавлено бесплатных открытий: {count}.", bonusTitle: "Бесплатные открытия начислены", dustReceived: "Получено звёздной пыли: {count}.", redeemed: "Звёздная пыль обменена." },
   es: { contents: "Ver contenido", possibleRewards: "Contenido posible", close: "Cerrar", turretWish: "Torreta deseada", ultimateWish: "Definitiva deseada", chooseWish: "Elige primero un objetivo deseado", dust: "Polvo estelar", redeemTurret: "50 de polvo → 10 fragmentos de torreta deseada", redeemUltimate: "100 de polvo → 10 fragmentos de definitiva deseada", guarantee: "Garantía rara {current}/{target} · faltan {count}", support: "{needed} tiradas dan {reward} gratis · {current}/{needed}", tapToReveal: "Toca la carta dorada para revelar el premio", hiddenPrize: "Premio dorado · toca para revelar", milestones: "Hitos: 30×10, 50×25, 100×50; cada 200 añade ×50 del otro deseo", loyaltyReceived: "Se añadieron {count} tiradas gratis.", bonusTitle: "Tiradas gratis entregadas", dustReceived: "Recibiste {count} de polvo estelar.", redeemed: "Polvo estelar canjeado." }
 });
+// Loot-box odds disclosure (App Store 3.1.1, also shown on Android/web). Mirrors functions/_shared/gacha.js:
+// each pull draws by weight; a reward is "rare" at weight <= 500 or of a rare kind; 9 non-rare pulls in a row
+// make the 10th pull 5 wishlisted turret (Meteor) or ultimate (Imperial) fragments.
+const GACHA_RARE_KINDS = new Set(["turretCore", "speedVoucher", "premiumBackground", "permanentUpgrade", "tacticalCard", "wishlistTurretFragments", "wishlistUltimateFragments", "allTurretFragments", "allUltimateFragments"]);
+const isGachaRareReward = (reward) => Number(reward[1]) <= 500 || GACHA_RARE_KINDS.has(reward[3]);
+const GACHA_ODDS_TEXT = Object.freeze({
+  zh: { heading: "每抽機率", rare: "★ 稀有獎勵", turret: "保底：連續 9 抽沒有 ★ 稀有獎勵時，第 10 抽必得願望砲塔碎片 ×5。每抽機率各自獨立。", ultimate: "保底：連續 9 抽沒有 ★ 稀有獎勵時，第 10 抽必得願望絕招碎片 ×5。每抽機率各自獨立。" },
+  en: { heading: "Odds per pull", rare: "★ Rare reward", turret: "Guarantee: if 9 pulls in a row give no ★ rare reward, the 10th pull gives 5 wishlisted turret fragments. Each pull is independent.", ultimate: "Guarantee: if 9 pulls in a row give no ★ rare reward, the 10th pull gives 5 wishlisted ultimate fragments. Each pull is independent." },
+  ja: { heading: "1回ごとの排出確率", rare: "★ レア報酬", turret: "保証：9回連続で★レア報酬が出なかった場合、10回目は希望砲塔の欠片×5になります。各回の抽選は独立しています。", ultimate: "保証：9回連続で★レア報酬が出なかった場合、10回目は希望必殺技の欠片×5になります。各回の抽選は独立しています。" },
+  ko: { heading: "1회당 확률", rare: "★ 희귀 보상", turret: "보장: 9회 연속 ★ 희귀 보상이 나오지 않으면 10회째에 희망 포탑 조각 ×5를 얻습니다. 각 뽑기는 독립적입니다.", ultimate: "보장: 9회 연속 ★ 희귀 보상이 나오지 않으면 10회째에 희망 궁극기 조각 ×5를 얻습니다. 각 뽑기는 독립적입니다." },
+  ru: { heading: "Шанс за одну попытку", rare: "★ Редкая награда", turret: "Гарантия: если 9 попыток подряд не дали ★ редкой награды, 10-я даёт 5 фрагментов желаемой турели. Каждая попытка независима.", ultimate: "Гарантия: если 9 попыток подряд не дали ★ редкой награды, 10-я даёт 5 фрагментов желаемой ульты. Каждая попытка независима." },
+  es: { heading: "Probabilidad por tirada", rare: "★ Recompensa rara", turret: "Garantía: si 9 tiradas seguidas no dan una ★ recompensa rara, la 10.ª da 5 fragmentos de la torreta deseada. Cada tirada es independiente.", ultimate: "Garantía: si 9 tiradas seguidas no dan una ★ recompensa rara, la 10.ª da 5 fragmentos de la definitiva deseada. Cada tirada es independiente." }
+});
+const gachaOddsText = () => GACHA_ODDS_TEXT[typeof currentLanguage === "string" ? currentLanguage : "en"] || GACHA_ODDS_TEXT.en;
+const formatGachaOdds = (weight, total) => {
+  const percent = weight / total * 100;
+  return `${percent >= 1 ? percent.toFixed(2) : percent.toFixed(2)}%`;
+};
+
 const GACHA_VOUCHER_REWARD_TEXT = Object.freeze({
   zh: "免費抽卡 ×{amount}", en: "Free pulls ×{amount}", ja: "無料抽選 ×{amount}",
   ko: "무료 뽑기 ×{amount}", ru: "Бесплатные открытия ×{amount}", es: "Tiradas gratis ×{amount}"
@@ -792,8 +811,8 @@ function openPackContents(packId) {
   const pack = EXPANSION_PACKS[packId];
   if (!pack) return;
   const modal = ensurePackContentsModal();
-  const feature = gachaFeatureText();
-  modal.innerHTML = `<div class="pack-contents-panel"><header><div><span>${escapeHtml(gachaPackText(pack).kicker)}</span><h2>${escapeHtml(localizedPackName(pack))}</h2><p>${escapeHtml(feature.possibleRewards)}</p></div><button type="button" data-close-pack-contents aria-label="${escapeHtml(feature.close)}">×</button></header><ul>${pack.rewards.map((reward) => `<li><i>${escapeHtml(rewardEmblem(reward[3]))}</i><span>${escapeHtml(localizedRewardLabel(reward))}</span></li>`).join("")}</ul><button class="pack-contents-close" type="button" data-close-pack-contents>${escapeHtml(feature.close)}</button></div>`;
+  const feature = gachaFeatureText(), odds = gachaOddsText(), total = pack.rewards.reduce((sum, reward) => sum + Number(reward[1]), 0);
+  modal.innerHTML = `<div class="pack-contents-panel"><header><div><span>${escapeHtml(gachaPackText(pack).kicker)}</span><h2>${escapeHtml(localizedPackName(pack))}</h2><p>${escapeHtml(feature.possibleRewards)} · ${escapeHtml(odds.heading)}</p></div><button type="button" data-close-pack-contents aria-label="${escapeHtml(feature.close)}">×</button></header><ul>${pack.rewards.map((reward) => `<li><i>${escapeHtml(rewardEmblem(reward[3]))}</i><span>${isGachaRareReward(reward) ? "★ " : ""}${escapeHtml(localizedRewardLabel(reward))}</span><b class="pack-odds">${formatGachaOdds(reward[1], total)}</b></li>`).join("")}</ul><p class="pack-odds-note">${escapeHtml(odds.rare)} · ${escapeHtml(pack.id === "supreme" ? odds.ultimate : odds.turret)}</p><button class="pack-contents-close" type="button" data-close-pack-contents>${escapeHtml(feature.close)}</button></div>`;
   modal.hidden = false;
   modal.querySelector("[data-close-pack-contents]")?.focus();
 }
