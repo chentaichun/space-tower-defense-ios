@@ -2,9 +2,9 @@
   "version": "2.9.44",
   "androidBuild": 86,
   "ios": {
-    "gameVersion": "2.9.43",
-    "gameBuild": 85,
-    "iosBuild": "85.1"
+    "gameVersion": "2.9.44",
+    "gameBuild": 86,
+    "iosBuild": "86"
   },
   "files": [
     {
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
-      "sha256": "b27e63509263478cdfa5ee54004363c94ea43ebe5fc457fde29f254c5262d9de"
+      "sha256": "3e1912f0888c00545e9e8f61480c506b65fd50780b4e60af169b9ce9f6d3591d"
     },
     {
       "path": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
@@ -2737,7 +2737,7 @@
     },
     {
       "path": "ios/App/App/public/index.html",
-      "sha256": "370d6d90567d955562fd2c19918ebd4e99f2774715e9769fe1f5c9ca6ffbcd19"
+      "sha256": "c63272fe399c86ca088a46931ba3537716b63118370d3f4ca6a35812039a03b2"
     },
     {
       "path": "ios/App/CapApp-SPM/Package.swift",
@@ -2757,7 +2757,7 @@
     },
     {
       "path": "ios/release-build.json",
-      "sha256": "9c14e0dc5dcc0ef7b917b1e5af20c5a9ac947f88570c3ee067786a28bffc87ab"
+      "sha256": "7694300ada148081ccb21e309aa572f2b52868b1deb581876822d34ef678ebe7"
     },
     {
       "path": "migrations/0001_commerce.sql",
